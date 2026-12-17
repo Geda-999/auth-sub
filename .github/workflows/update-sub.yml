@@ -1,3 +1,4 @@
+# 工作流名称
 name: Update Sub
 
 on:
@@ -55,6 +56,9 @@ jobs:
       # ==========================================
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: true
 
       # ==========================================
       # 1.5. 清理旧的工作流运行记录，仅保留最近 1 条
@@ -73,18 +77,15 @@ jobs:
               gh run delete $run_id || true
             fi
           done
-        with:
-          fetch-depth: 1
-          persist-credentials: true
 
 
       # ==========================================
       # 2. 设置 Node.js
       # ==========================================
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '24'
 
 
       # ==========================================
