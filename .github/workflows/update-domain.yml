@@ -63,7 +63,14 @@ jobs:
     
     # 任务步骤序列：按顺序执行以下步骤
     steps:
-      # 步骤0：清理旧的工作流运行记录，仅保留最近 1 条
+      # 步骤1：检出代码仓库
+      # 将仓库代码下载到运行器的文件系统中，以便后续步骤可以使用
+      - name: Checkout
+        # 使用官方 checkout action（v4版本）
+        # 这会克隆仓库代码到 $GITHUB_WORKSPACE 目录
+        uses: actions/checkout@v4
+
+      # 步骤2：清理旧的工作流运行记录，仅保留最近 1 条
       - name: 🧹 清理旧的工作流运行记录
         if: always()
         env:
@@ -79,14 +86,7 @@ jobs:
             fi
           done
 
-      # 步骤1：检出代码仓库
-      # 将仓库代码下载到运行器的文件系统中，以便后续步骤可以使用
-      - name: Checkout
-        # 使用官方 checkout action（v4版本）
-        # 这会克隆仓库代码到 $GITHUB_WORKSPACE 目录
-        uses: actions/checkout@v4
-
-      # 步骤2：设置 Node.js 环境
+      # 步骤3：设置 Node.js 环境
       # login.js 仅使用 Node 内置 fetch，无需 npm 依赖
       - name: Setup Node.js
         uses: actions/setup-node@v4

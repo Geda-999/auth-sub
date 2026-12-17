@@ -22,7 +22,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 步骤0：清理旧的工作流运行记录，仅保留最近 1 条
+      # 步骤1：检出仓库
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 步骤2：清理旧的工作流运行记录，仅保留最近 1 条
       - name: 🧹 清理旧的工作流运行记录
         if: always()
         env:
@@ -38,11 +42,7 @@ jobs:
             fi
           done
 
-      # 步骤1：检出仓库
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      # 步骤2：更新 README 时间戳
+      # 步骤3：更新 README 时间戳
       - name: Update README Timestamp
         run: |
           export TZ='Asia/Shanghai'
