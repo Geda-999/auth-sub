@@ -21,7 +21,7 @@ on:
 
   # 1🎈
   # 现在只会在这两种情况下执行：
-  # 定时（schedule，每 12 小时）
+  # 定时（schedule，每月 15 号 UTC 0 点，即北京时间早上 8 点）
   # 手动（Actions 页点 Run workflow）
   # 推代码到远端不会再自动跑。若以后想「改了某文件才跑」，再加回类似这样即可：
   # push:
@@ -70,19 +70,17 @@ jobs:
         uses: actions/checkout@v4
 
       # 步骤2：设置 Node.js 环境
-      # login.js 仅使用 Node 内置 fetch，无需 npm 依赖
+      # webjj 使用 axios、playwright 等 npm 依赖
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: 'npm'
 
       # 步骤3：安装项目依赖
-      # 根据 package.json 文件安装所有 npm 依赖包
-      # 包括：axios（HTTP请求库）、playwright（浏览器自动化框架）等
+      # 根据 package-lock.json 安装所有依赖，使用 npm ci 更可重现
       - name: Install dependencies
-        # 执行 npm install 命令
-        # 这会读取 package.json 并安装 dependencies 中列出的所有包
-        run: npm install
+        run: npm ci
 
       # 步骤4：安装 Playwright 浏览器
       # Playwright 需要单独安装浏览器二进制文件才能运行
@@ -125,8 +123,9 @@ jobs:
         run: node src/webjj.js
 
 
-      # 新增：更新 README 时间戳并清理旧日志
+      # 更新 README 时间戳（仅在脚本执行成功后提交）
       - name: Update README Timestamp
+        if: success()
         run: |
           # 设置时区为东八区（北京时间）
           export TZ='Asia/Shanghai'
@@ -137,9 +136,10 @@ jobs:
 
 
       # ==========================================
-      # 4. 提交并 Push（每次都会更新 README 时间戳）
+      # 4. 提交并 Push（仅在脚本成功后执行）
       # ==========================================
       - name: Commit & Push
+        if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
