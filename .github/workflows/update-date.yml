@@ -14,6 +14,7 @@ on:
 # 允许 GitHub Actions 修改仓库内容
 permissions:
   contents: write
+  actions: write
 
 
 # 工作流任务
